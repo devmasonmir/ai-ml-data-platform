@@ -42,6 +42,25 @@ class FeatureDriftDetector:
         return [value / total for value in values]
 
     @classmethod
+    def _calculate_psi_raw(
+        cls, expected_dist: Sequence[float], actual_dist: Sequence[float]
+    ) -> float:
+        if len(expected_dist) != len(actual_dist):
+            raise ValueError("expected and actual distributions must use the same bins")
+
+        expected = cls._normalize_distribution(expected_dist, "expected")
+        actual = cls._normalize_distribution(actual_dist, "actual")
+
+        return math.fsum(
+            (actual_value - expected_value)
+            * math.log(actual_value / expected_value)
+            for expected_value, actual_value in (
+                (max(e, cls._EPSILON), max(a, cls._EPSILON))
+                for e, a in zip(expected, actual)
+            )
+        )
+
+    @classmethod
     def calculate_psi(
         cls, expected_dist: Sequence[float], actual_dist: Sequence[float]
     ) -> float:
@@ -51,21 +70,7 @@ class FeatureDriftDetector:
         normalized before comparison, and a small floor keeps zero-frequency bins
         finite without hiding malformed inputs.
         """
-        if len(expected_dist) != len(actual_dist):
-            raise ValueError("expected and actual distributions must use the same bins")
-
-        expected = cls._normalize_distribution(expected_dist, "expected")
-        actual = cls._normalize_distribution(actual_dist, "actual")
-
-        psi = math.fsum(
-            (actual_value - expected_value)
-            * math.log(actual_value / expected_value)
-            for expected_value, actual_value in (
-                (max(e, cls._EPSILON), max(a, cls._EPSILON))
-                for e, a in zip(expected, actual)
-            )
-        )
-        return round(psi, 6)
+        return round(cls._calculate_psi_raw(expected_dist, actual_dist), 6)
 
     @classmethod
     def evaluate_drift(
@@ -75,16 +80,17 @@ class FeatureDriftDetector:
         actual: Sequence[float],
     ) -> Dict[str, Any]:
         """Return the PSI score and the configured drift severity."""
-        psi_score = cls.calculate_psi(expected, actual)
+        raw_psi = cls._calculate_psi_raw(expected, actual)
+        psi_score = round(raw_psi, 6)
         status = "NORMAL"
-        if psi_score > 0.2:
+        if raw_psi > 0.2:
             status = "SIGNIFICANT_DRIFT"
-        elif psi_score >= 0.1:
+        elif raw_psi >= 0.1:
             status = "MODERATE_DRIFT"
 
         return {
             "feature": feature_name,
             "psi_score": psi_score,
             "status": status,
-            "action_required": psi_score > 0.2,
+            "action_required": raw_psi > 0.2,
         }

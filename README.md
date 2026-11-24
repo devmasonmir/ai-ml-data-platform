@@ -58,7 +58,8 @@ distribution is rejected, while individual zero-frequency bins use epsilon smoot
 so the score remains finite.
 
 The detector returns `NORMAL` below 0.1, `MODERATE_DRIFT` from 0.1 through 0.2,
-and `SIGNIFICANT_DRIFT` above 0.2.
+and `SIGNIFICANT_DRIFT` above 0.2. Severity uses the full-precision PSI value;
+the reported `psi_score` is rounded to six decimal places for display.
 
 ### Feature input contract
 

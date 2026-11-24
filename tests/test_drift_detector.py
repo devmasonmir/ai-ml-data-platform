@@ -55,6 +55,31 @@ class FeatureDriftDetectorTests(unittest.TestCase):
         self.assertEqual(result["status"], "SIGNIFICANT_DRIFT")
         self.assertTrue(result["action_required"])
 
+    def test_classifies_thresholds_before_rounding_the_reported_score(self):
+        cases = (
+            (
+                [0.655474316278146, 0.34452568372185405],
+                "NORMAL",
+                False,
+                0.1,
+            ),
+            (
+                [0.7161327730440197, 0.28386722695598027],
+                "SIGNIFICANT_DRIFT",
+                True,
+                0.2,
+            ),
+        )
+        for actual, expected_status, expected_action, reported_score in cases:
+            with self.subTest(actual=actual):
+                result = FeatureDriftDetector.evaluate_drift(
+                    "synthetic_feature", [0.5, 0.5], actual
+                )
+
+                self.assertEqual(result["psi_score"], reported_score)
+                self.assertEqual(result["status"], expected_status)
+                self.assertIs(result["action_required"], expected_action)
+
 
 if __name__ == "__main__":
     unittest.main()
