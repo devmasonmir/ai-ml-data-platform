@@ -50,4 +50,3 @@ class RAGDatasetPreparer:
                 }
             )
         return rag_records
-
