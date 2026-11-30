@@ -34,6 +34,22 @@ class RAGDatasetPreparerTests(unittest.TestCase):
         ])
         self.assertEqual(documents, original)
 
+    def test_readiness_uses_the_token_estimate_boundary(self):
+        records = RAGDatasetPreparer.prepare_dataset([
+            {"id": "synthetic-four", "text": "one two three four"},
+            {"id": "synthetic-five", "text": "one two three four five"},
+            {"id": "synthetic-long-token", "text": "x" * 100},
+        ])
+
+        self.assertEqual(
+            [record["token_estimate"] for record in records],
+            [4, 5, 1],
+        )
+        self.assertEqual(
+            [record["is_rag_ready"] for record in records],
+            [False, True, False],
+        )
+
     def test_missing_text_is_retained_as_not_ready(self):
         records = RAGDatasetPreparer.prepare_dataset([
             {"id": "synthetic-doc-1"}
@@ -83,3 +99,4 @@ class RAGDatasetPreparerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

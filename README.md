@@ -78,7 +78,9 @@ intermediate overflow when the final mean remains representable.
 unique, non-empty string `id` values. IDs and text are trimmed without modifying the
 source records, and duplicate IDs are rejected after normalization to prevent silent
 vector-store collisions. Text must be a string when supplied; a missing text field is
-represented as an empty, not-ready record. Validation errors identify the record index.
+represented as an empty, not-ready record. Readiness requires at least five
+whitespace-delimited tokens; character length alone does not qualify. Validation
+errors identify the record index.
 
 Run the dependency-free regression suite with:
 
@@ -145,4 +147,5 @@ python -m unittest discover -s tests -v
 ## Scope and licensing
 
 This repository is a portfolio/reference implementation; it does not contain employer datasets or deployed production systems. Dependencies such as PySpark and Feast are listed for future integrations and are not exercised by the dependency-free unit tests. No license file is currently included; reuse permissions have not been declared.
+
 

@@ -2,6 +2,10 @@
 
 
 class RAGDatasetPreparer:
+    """Normalize documents and enforce a minimum useful token estimate."""
+
+    MIN_READY_TOKENS = 5
+
     @staticmethod
     def prepare_dataset(documents: list) -> list:
         """Normalize synthetic documents for deterministic vector ingestion."""
@@ -33,13 +37,17 @@ class RAGDatasetPreparer:
                     f"document at index {index} text must be a string"
                 )
             normalized_text = text.strip()
+            token_estimate = len(normalized_text.split())
             seen_ids.add(normalized_id)
             rag_records.append(
                 {
                     "doc_id": normalized_id,
                     "text": normalized_text,
-                    "token_estimate": len(normalized_text.split()),
-                    "is_rag_ready": len(normalized_text) > 20,
+                    "token_estimate": token_estimate,
+                    "is_rag_ready": (
+                        token_estimate >= RAGDatasetPreparer.MIN_READY_TOKENS
+                    ),
                 }
             )
         return rag_records
+
