@@ -71,6 +71,8 @@ User IDs are trimmed before aggregation. Amounts are normalized to floats, so th
 example is intended for feature computation rather than exact financial reconciliation.
 Average calculation scales each finite amount before summation, preventing an
 intermediate overflow when the final mean remains representable.
+Importing the feature pipeline leaves application-wide logging configuration
+unchanged. Running the module directly enables its informational progress logs.
 
 ### RAG dataset input contract
 
@@ -147,5 +149,3 @@ python -m unittest discover -s tests -v
 ## Scope and licensing
 
 This repository is a portfolio/reference implementation; it does not contain employer datasets or deployed production systems. Dependencies such as PySpark and Feast are listed for future integrations and are not exercised by the dependency-free unit tests. No license file is currently included; reuse permissions have not been declared.
-
-

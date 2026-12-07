@@ -1,5 +1,8 @@
 from decimal import Decimal
 import math
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from src.features.feature_pipeline import compute_user_features
@@ -8,6 +11,37 @@ from src.rag.embedding_preparer import RAGDatasetPreparer
 
 
 class FeaturePipelineTests(unittest.TestCase):
+    def test_import_does_not_configure_application_logging(self):
+        script = (
+            "import logging\n"
+            "assert not logging.getLogger().handlers\n"
+            "import src.features.feature_pipeline\n"
+            "assert not logging.getLogger().handlers\n"
+        )
+
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=Path(__file__).resolve().parents[1],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_module_demo_configures_progress_logging(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "src.features.feature_pipeline"],
+            cwd=Path(__file__).resolve().parents[1],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Computing user feature aggregates", result.stderr)
+        self.assertIn("Generated 2 feature records", result.stderr)
+
     def test_aggregates_transactions_by_user(self):
         transactions = [
             {"user_id": "u1", "amount": 100.0},

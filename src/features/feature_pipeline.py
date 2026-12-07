@@ -4,7 +4,6 @@ import logging
 import math
 from numbers import Real
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
@@ -68,6 +67,7 @@ def compute_user_features(transactions: list) -> list:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     mock_txs = [
         {"user_id": "u1", "amount": 120.0},
         {"user_id": "u1", "amount": 950.0},
