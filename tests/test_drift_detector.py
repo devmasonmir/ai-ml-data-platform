@@ -13,6 +13,21 @@ class FeatureDriftDetectorTests(unittest.TestCase):
 
         self.assertEqual(count_score, proportion_score)
 
+    def test_large_finite_counts_normalize_without_total_overflow(self):
+        count_score = FeatureDriftDetector.calculate_psi(
+            [1e308, 1e308], [9e307, 1.1e308]
+        )
+        proportion_score = FeatureDriftDetector.calculate_psi(
+            [0.5, 0.5], [0.45, 0.55]
+        )
+
+        self.assertEqual(count_score, proportion_score)
+        self.assertTrue(math.isfinite(count_score))
+
+    def test_unrepresentable_integer_bins_return_a_clear_validation_error(self):
+        with self.assertRaisesRegex(ValueError, "representable as a finite number"):
+            FeatureDriftDetector.calculate_psi([10**400, 1], [1, 1])
+
     def test_zero_frequency_bins_produce_a_finite_score(self):
         score = FeatureDriftDetector.calculate_psi([0, 50, 50], [10, 40, 50])
 

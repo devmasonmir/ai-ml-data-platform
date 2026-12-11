@@ -55,7 +55,10 @@ flowchart TD
 each distribution before calculating PSI. Expected and actual inputs must contain
 the same non-empty set of bins with finite, non-negative numeric values. An all-zero
 distribution is rejected, while individual zero-frequency bins use epsilon smoothing
-so the score remains finite.
+so the score remains finite. Counts are divided by their largest bin before summing,
+which avoids intermediate overflow for very large finite histograms. Numeric inputs
+that cannot be represented as finite floating-point values are rejected with a
+record-specific validation error.
 
 The detector returns `NORMAL` below 0.1, `MODERATE_DRIFT` from 0.1 through 0.2,
 and `SIGNIFICANT_DRIFT` above 0.2. Severity uses the full-precision PSI value;

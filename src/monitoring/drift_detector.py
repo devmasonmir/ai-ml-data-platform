@@ -24,7 +24,13 @@ class FeatureDriftDetector:
                     f"{label} distribution bin {index} must be a real number"
                 )
 
-            numeric_value = float(value)
+            try:
+                numeric_value = float(value)
+            except (OverflowError, ValueError) as error:
+                raise ValueError(
+                    f"{label} distribution bin {index} must be representable "
+                    "as a finite number"
+                ) from error
             if not math.isfinite(numeric_value):
                 raise ValueError(
                     f"{label} distribution bin {index} must be finite"
@@ -35,11 +41,15 @@ class FeatureDriftDetector:
                 )
             values.append(numeric_value)
 
-        total = math.fsum(values)
-        if total <= 0:
+        scale = max(values)
+        if scale <= 0:
             raise ValueError(f"{label} distribution total must be greater than zero")
 
-        return [value / total for value in values]
+        # Scale before summing so individually finite counts cannot overflow
+        # while their normalized proportions remain representable.
+        scaled_values = [value / scale for value in values]
+        scaled_total = math.fsum(scaled_values)
+        return [value / scaled_total for value in scaled_values]
 
     @classmethod
     def _calculate_psi_raw(
