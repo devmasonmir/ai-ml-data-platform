@@ -1,3 +1,4 @@
+from decimal import Decimal
 import math
 import unittest
 
@@ -12,6 +13,17 @@ class FeatureDriftDetectorTests(unittest.TestCase):
         )
 
         self.assertEqual(count_score, proportion_score)
+
+    def test_accepts_finite_decimal_bins(self):
+        decimal_score = FeatureDriftDetector.calculate_psi(
+            [Decimal("20"), Decimal("30"), Decimal("50")],
+            [Decimal("21"), Decimal("29"), Decimal("50")],
+        )
+        float_score = FeatureDriftDetector.calculate_psi(
+            [20.0, 30.0, 50.0], [21.0, 29.0, 50.0]
+        )
+
+        self.assertEqual(decimal_score, float_score)
 
     def test_large_finite_counts_normalize_without_total_overflow(self):
         count_score = FeatureDriftDetector.calculate_psi(
@@ -51,7 +63,15 @@ class FeatureDriftDetectorTests(unittest.TestCase):
             FeatureDriftDetector.calculate_psi([0.6, -0.1], [0.5, 0.5])
 
     def test_rejects_non_finite_values(self):
-        for invalid_value in (math.nan, math.inf, -math.inf):
+        for invalid_value in (
+            math.nan,
+            math.inf,
+            -math.inf,
+            Decimal("NaN"),
+            Decimal("sNaN"),
+            Decimal("Infinity"),
+            Decimal("-Infinity"),
+        ):
             with self.subTest(invalid_value=invalid_value):
                 with self.assertRaisesRegex(ValueError, "finite"):
                     FeatureDriftDetector.calculate_psi(

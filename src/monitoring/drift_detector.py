@@ -1,5 +1,6 @@
 """Population Stability Index (PSI) drift detector."""
 
+from decimal import Decimal
 import math
 from numbers import Real
 from typing import Any, Dict, List, Sequence
@@ -19,9 +20,9 @@ class FeatureDriftDetector:
 
         values = []
         for index, value in enumerate(distribution):
-            if isinstance(value, bool) or not isinstance(value, Real):
+            if isinstance(value, bool) or not isinstance(value, (Real, Decimal)):
                 raise TypeError(
-                    f"{label} distribution bin {index} must be a real number"
+                    f"{label} distribution bin {index} must be a real number or Decimal"
                 )
 
             try:
