@@ -91,6 +91,12 @@ class FeatureDriftDetector:
         actual: Sequence[float],
     ) -> Dict[str, Any]:
         """Return the PSI score and the configured drift severity."""
+        if not isinstance(feature_name, str):
+            raise TypeError("feature_name must be a string")
+        normalized_feature_name = feature_name.strip()
+        if not normalized_feature_name:
+            raise ValueError("feature_name must be a non-empty string")
+
         raw_psi = cls._calculate_psi_raw(expected, actual)
         psi_score = round(raw_psi, 6)
         status = "NORMAL"
@@ -100,7 +106,7 @@ class FeatureDriftDetector:
             status = "MODERATE_DRIFT"
 
         return {
-            "feature": feature_name,
+            "feature": normalized_feature_name,
             "psi_score": psi_score,
             "status": status,
             "action_required": raw_psi > 0.2,

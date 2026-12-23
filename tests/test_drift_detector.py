@@ -90,6 +90,30 @@ class FeatureDriftDetectorTests(unittest.TestCase):
         self.assertEqual(result["status"], "SIGNIFICANT_DRIFT")
         self.assertTrue(result["action_required"])
 
+    def test_normalizes_feature_name_for_traceable_monitoring_records(self):
+        result = FeatureDriftDetector.evaluate_drift(
+            "  synthetic_order_amount\t",
+            [10, 20, 70],
+            [11, 19, 70],
+        )
+
+        self.assertEqual(result["feature"], "synthetic_order_amount")
+
+    def test_rejects_missing_blank_and_non_string_feature_names(self):
+        for feature_name in (None, 123, False, [], {}):
+            with self.subTest(feature_name=feature_name):
+                with self.assertRaisesRegex(TypeError, "must be a string"):
+                    FeatureDriftDetector.evaluate_drift(
+                        feature_name, [0.5, 0.5], [0.5, 0.5]
+                    )
+
+        for feature_name in ("", "   ", "\t\n"):
+            with self.subTest(feature_name=feature_name):
+                with self.assertRaisesRegex(ValueError, "non-empty string"):
+                    FeatureDriftDetector.evaluate_drift(
+                        feature_name, [0.5, 0.5], [0.5, 0.5]
+                    )
+
     def test_classifies_thresholds_before_rounding_the_reported_score(self):
         cases = (
             (

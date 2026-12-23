@@ -64,7 +64,9 @@ values are rejected with a record-specific validation error.
 
 The detector returns `NORMAL` below 0.1, `MODERATE_DRIFT` from 0.1 through 0.2,
 and `SIGNIFICANT_DRIFT` above 0.2. Severity uses the full-precision PSI value;
-the reported `psi_score` is rounded to six decimal places for display.
+the reported `psi_score` is rounded to six decimal places for display. Drift
+evaluation requires a non-empty string feature name and trims surrounding
+whitespace so every monitoring result retains a traceable feature identifier.
 
 ### Feature input contract
 
